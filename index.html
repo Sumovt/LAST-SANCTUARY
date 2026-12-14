@@ -42,82 +42,180 @@ label{font-size:11px;color:var(--muted)}.taskdone{opacity:.55}.taskdone strong{t
 </style>
 </head>
 <body>
-<div id="game"></div><div id="crosshair"></div>
-<div id="fatalError" role="alert" style="display:none;position:fixed;z-index:99;inset:12px 12px auto;background:#351b20;color:#fff;padding:14px 16px;border:1px solid #d66;border-radius:12px;max-height:45vh;overflow:auto"><b>遊戲載入失敗</b><div id="fatalErrorText" style="margin-top:6px;font-size:12px"></div></div>
+<div id="game"></div><div id="crosshair"></div><div id="fatalError" role="alert" style="display:none;position:fixed;z-index:99;inset:12px 12px auto;background:#351b20;color:#fff;padding:14px 16px;border:1px solid #d66;border-radius:12px;max-height:45vh;overflow:auto"><b>遊戲載入失敗</b><div id="fatalErrorText" style="margin-top:6px;font-size:12px"></div><div style="margin-top:8px;font-size:11px;color:#ffd7d7">請確認網絡正常，並使用最新版 Safari／Chrome 重新載入。</div></div>
 <div class="topbar">
  <div class="brand"><strong>LAST SANCTUARY</strong><small>ALPHA 0.2 · PRIVATE HAVEN</small></div>
- <div class="stats"><div class="pill">LV <b id="level">1</b></div><div class="pill">XP <b id="xp">0</b></div><div class="pill">¢ <b id="credits">150</b></div></div>
+ <div class="stats">
+  <div class="pill">LV <b id="level">1</b></div><div class="pill">XP <b id="xp">0</b></div><div class="pill">¢ <b id="credits">150</b></div>
+ </div>
 </div>
-<button class="secondary" id="quickEdit" style="position:fixed;z-index:5;left:14px;top:235px;background:#101a25dd">✦ 3D 裝潢編輯</button>
-<div class="hud">
+<button class="secondary" id="quickEdit" style="position:fixed;z-index:5;left:14px;top:235px;background:#101a25dd">✦ 3D 裝潢編輯</button><div class="hud">
  <div class="eyebrow">SANCTUARY STATUS</div><h2>Haven Residence</h2>
  <div class="row"><span class="small">基地防禦</span><strong id="defenseText">Lv. 1 · 20</strong></div>
  <div class="bar"><i id="defenseBar" style="width:20%"></i></div>
  <div class="row" style="margin-top:9px"><span class="small">下次蟲族入侵</span><strong id="countdown">05:00</strong></div>
 </div>
-<div class="panel" id="panel"><div class="panelHead"><h2 id="panelTitle">任務中心</h2><button class="close" id="closePanel">×</button></div><div class="panelBody" id="panelBody"></div></div>
+<div class="panel" id="panel">
+ <div class="panelHead"><h2 id="panelTitle">任務中心</h2><button class="close" id="closePanel">×</button></div>
+ <div class="panelBody" id="panelBody"></div>
+</div>
 <div class="bottomnav">
  <button class="navbtn active" data-tab="missions">任務</button><button class="navbtn" data-tab="home">我的家</button><button class="navbtn" data-tab="tech">科技</button><button class="navbtn" data-tab="invasion">蟲族情報</button>
 </div>
-<div class="mobileControls"><div class="movegrid"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+<div class="mobileControls">
+ <div class="movegrid"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+</div>
 <div class="lookhint">拖曳畫面轉動視角<br>方向鍵移動</div>
 <div class="editor" id="editor">
  <div class="editor-title">3D 家具編輯器 <span id="editStatus">編輯模式已關閉</span></div>
- <div class="editor-actions"><button class="secondary" id="editToggle">開始編輯</button><button class="secondary" id="moveMode" disabled>移動</button><button class="secondary" id="rotateMode" disabled>旋轉</button><button class="secondary" id="scaleMode" disabled>縮放</button><button class="secondary" id="snapToggle" disabled>網格吸附：開</button><button class="secondary" id="deleteFurniture" disabled>刪除選取</button><button class="action" id="saveLayout" disabled>儲存佈局</button></div>
+ <div class="editor-actions">
+  <button class="secondary" id="editToggle">開始編輯</button>
+  <button class="secondary" id="moveMode" disabled>移動</button>
+  <button class="secondary" id="rotateMode" disabled>旋轉</button>
+  <button class="secondary" id="scaleMode" disabled>縮放</button>
+  <button class="secondary" id="snapToggle" disabled>網格吸附：開</button>
+  <button class="secondary" id="deleteFurniture" disabled>刪除選取</button>
+  <button class="action" id="saveLayout" disabled>儲存佈局</button>
+ </div>
+ <div class="editor-hint">編輯模式：點選家具，再用 3D 控制軸調整；手機可拖曳控制軸。點「儲存佈局」保存。</div>
 </div>
 <div class="toast" id="toast"></div>
-<div class="modalback" id="modalback"><div class="modal"><div class="row"><strong>新增任務</strong><button class="close" id="modalClose">×</button></div><label>任務名稱</label><input id="taskName" placeholder="例如：飲水 8 杯"><label>頻率</label><select id="taskFreq"><option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option></select><label>完成獎勵 Credits</label><input id="taskReward" type="number" min="1" max="500" value="10"><button class="action" id="saveTask" style="width:100%">建立任務</button></div></div>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<div class="modalback" id="modalback"><div class="modal"><div class="row"><strong id="modalTitle">新增任務</strong><button class="close" id="modalClose">×</button></div><label>任務名稱</label><input id="taskName" placeholder="例如：飲水 8 杯"><label>頻率</label><select id="taskFreq"><option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option></select><label>完成獎勵 Credits</label><input id="taskReward" type="number" min="1" max="500" value="10"><button class="action" id="saveTask" style="width:100%">建立任務</button></div></div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
 <script type="module">
+window.addEventListener('error',e=>{const box=document.getElementById('fatalError');if(box){document.getElementById('fatalErrorText').textContent=e.message||'未知錯誤';box.style.display='block'}});
+window.addEventListener('unhandledrejection',e=>{const box=document.getElementById('fatalError');if(box){document.getElementById('fatalErrorText').textContent=String(e.reason?.message||e.reason||'模組載入失敗');box.style.display='block'}});
 import * as THREE from 'three';
+import { TransformControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/TransformControls.js';
 const $=id=>document.getElementById(id);
+const defaultTasks=[
+ {id:1,name:'飲水 8 杯',freq:'daily',reward:10},{id:2,name:'健身 1 小時',freq:'daily',reward:30},{id:3,name:'閱讀 10 頁',freq:'daily',reward:15},{id:4,name:'整理房間',freq:'daily',reward:10},
+ {id:5,name:'上結他班',freq:'weekly',reward:40},{id:6,name:'上韓文班',freq:'weekly',reward:40},{id:7,name:'完成每月儲蓄目標',freq:'monthly',reward:100},{id:8,name:'分析當月開支',freq:'monthly',reward:80}
+];
+const fresh=()=>({xp:0,credits:150,level:1,defense:1,tasks:defaultTasks,done:{},furniture:[],lastAttack:Date.now(),attacks:0,shield:100});
+let state;try{state={...fresh(),...JSON.parse(localStorage.getItem('ls_save')||'{}')}}catch{state=fresh()}
+function save(){localStorage.setItem('ls_save',JSON.stringify(state));updateHUD()}
+function periodKey(freq){const d=new Date();if(freq==='daily')return d.toISOString().slice(0,10);if(freq==='weekly'){const x=new Date(d);x.setDate(d.getDate()-((d.getDay()+6)%7));return x.toISOString().slice(0,10)}return d.getFullYear()+'-'+(d.getMonth()+1)}
+function taskDone(t){return state.done[t.id]===periodKey(t.freq)}
+function updateHUD(){ $('level').textContent=state.level;$('xp').textContent=state.xp;$('credits').textContent=state.credits;$('defenseText').textContent=`Lv. ${state.defense} · ${state.defense*20}`;$('defenseBar').style.width=Math.min(100,state.defense*20)+'%'}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2300)}
+function gain(xp,cr){state.xp+=xp;state.credits+=cr;let next=state.level*100;while(state.xp>=next){state.xp-=next;state.level++;toast('升級成功！基地解鎖新裝飾。');next=state.level*100}save()}
+function completeTask(id){const t=state.tasks.find(x=>x.id===id);if(!t||taskDone(t))return;state.done[id]=periodKey(t.freq);gain(Math.round(t.reward*0.7),t.reward);toast(`任務完成：${t.name}　+${t.reward} Credits`);renderPanel('missions')}
+function renderMissions(){let out='<div class="row" style="margin-bottom:12px"><span class="small">把現實生活的進步，帶進你的基地。</span><button class="action" id="addTask">＋ 新增</button></div>';for(const [freq,title] of [['daily','每日任務'],['weekly','每週任務'],['monthly','每月任務']]){let list=state.tasks.filter(t=>t.freq===freq);out+=`<div class="eyebrow" style="margin:15px 0 8px">${title.toUpperCase()}</div>`;if(!list.length)out+='<div class="small">尚未建立任務</div>';for(const t of list){let done=taskDone(t);out+=`<div class="card ${done?'taskdone':''}"><div class="row"><div><strong>${esc(t.name)}</strong><div class="small">獎勵：${t.reward} Credits · ${Math.round(t.reward*.7)} XP</div></div><button class="${done?'secondary':'action'}" data-complete="${t.id}" ${done?'disabled':''}>${done?'已完成':'完成打卡'}</button></div></div>`}}return out}
+function renderHome(){let catalog=[['設計師沙發',90,'sofa'],['大理石茶几',55,'table'],['落地燈',35,'lamp'],['大型綠植',25,'plant'],['藝術掛畫',30,'art'],['電視牆',110,'tv']];let out='<div class="card"><strong>你的私人豪宅</strong><p class="small">走進空間，欣賞已放置的家具。購買後家具會出現在房間內。</p><div class="small">已擁有家具：'+state.furniture.length+' 件</div></div><div class="eyebrow">家具商店</div>';for(let [name,cost,type] of catalog){let owned=state.furniture.filter(x=>x.type===type).length;out+=`<div class="card"><div class="row"><div><strong>${name}</strong><div class="small">現代豪宅系列 · ${cost} Credits</div></div><button class="action" data-buy="${type}" ${state.credits<cost?'disabled':''}>購買</button></div></div>`}out+='<button class="secondary" id="resetFurniture">重新排列家具位置</button>';return out}
+function renderTech(){let cost=state.defense*100;return `<div class="card"><div class="eyebrow">DEFENSE SYSTEM</div><h3>基地自動防禦系統</h3><p class="small">提升防禦等級，可在蟲族入侵時減少基地受損。</p><div class="row"><span>目前等級</span><strong>Lv. ${state.defense}</strong></div><div class="row"><span>防禦評級</span><strong>${state.defense*20}/100</strong></div></div><div class="card"><div class="row"><div><strong>升級防禦系統</strong><div class="small">需要 ${cost} Credits</div></div><button class="action" id="upgrade" ${state.credits<cost?'disabled':''}>升級</button></div></div><div class="card"><strong>研究項目</strong><p class="small">下一階段將加入感應器、能量護盾、外牆炮塔及不同防禦模組。</p></div>`}
+function renderInvasion(){return `<div class="card"><div class="eyebrow">THREAT MONITOR</div><h3>外星蟲族活動</h3><p class="small">蟲群已出現在客廳全景落地窗外，可直接觀察牠們在庭園與玻璃外活動。入侵會定期發生，基地防禦等級越高，受到的損害越低。</p><div class="row"><span>已發生入侵</span><strong>${state.attacks} 次</strong></div><div class="row"><span>基地護盾</span><strong>${state.shield}%</strong></div><div class="bar"><i style="width:${state.shield}%;background:#79d6b1"></i></div></div><div class="card"><strong>入侵預告</strong><p class="small">每 5 分鐘進行一次原型事件。這是測試用時間，正式版可改為每日或每週事件。</p><button class="action" id="testAttack">立即模擬一次入侵</button></div><div class="card"><strong>防禦建議</strong><p class="small">完成生活任務賺取 Credits，再到「科技」升級防禦。第一版不會因入侵而扣除你的任務成果或家具。</p></div>`}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let currentTab='missions';
+function renderPanel(tab){currentTab=tab;let titles={missions:'任務中心',home:'我的家 · 家具商店',tech:'科技研究',invasion:'蟲族情報'};$('panelTitle').textContent=titles[tab];$('panelBody').innerHTML=tab==='missions'?renderMissions():tab==='home'?renderHome():tab==='tech'?renderTech():renderInvasion();$('panel').classList.add('open');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));}
+document.querySelectorAll('.navbtn').forEach(b=>b.addEventListener('click',()=>renderPanel(b.dataset.tab)));$('quickEdit').onclick=()=>setEditMode(true);
+$('closePanel').onclick=()=>$('panel').classList.remove('open');
+$('panelBody').addEventListener('click',e=>{let c=e.target.closest('[data-complete]');if(c)completeTask(+c.dataset.complete);let buy=e.target.closest('[data-buy]');if(buy){let items={sofa:['設計師沙發',90],table:['大理石茶几',55],lamp:['落地燈',35],plant:['大型綠植',25],art:['藝術掛畫',30],tv:['電視牆',110]};let [name,cost]=items[buy.dataset.buy];if(state.credits>=cost){state.credits-=cost;state.furniture.push({type:buy.dataset.buy,name});save();addFurniture(buy.dataset.buy);toast('已購買 '+name);renderPanel('home')}}if(e.target.id==='upgrade'){let cost=state.defense*100;if(state.credits>=cost){state.credits-=cost;state.defense++;save();toast('防禦系統升級成功');renderPanel('tech')}}if(e.target.id==='testAttack')attack();if(e.target.id==='addTask'){$('modalback').style.display='flex'}if(e.target.id==='resetFurniture'){resetFurniturePositions();toast('家具已重新排列')}if(e.target.id==='openEditor'){setEditMode(true)}})
+$('modalClose').onclick=()=>$('modalback').style.display='none';
+$('saveTask').onclick=()=>{let name=$('taskName').value.trim(),freq=$('taskFreq').value,reward=Math.max(1,Math.min(500,+$('taskReward').value||10));if(!name){toast('請輸入任務名稱');return}state.tasks.push({id:Date.now(),name,freq,reward});save();$('taskName').value='';$('modalback').style.display='none';renderPanel('missions');toast('已新增自訂任務')};
+function attack(){skyPulse.intensity=18;state.attacks++;let damage=Math.max(3,35-state.defense*7);state.shield=Math.max(0,state.shield-damage);if(state.shield===0){state.shield=35;toast('基地護盾耗盡！自動修復至 35%，沒有損失家具或任務。')}else toast(`蟲族入侵被擊退！基地護盾 -${damage}%`);state.lastAttack=Date.now();save();if(currentTab==='invasion')renderPanel('invasion')}
+function tick(){let remain=Math.max(0,300000-(Date.now()-state.lastAttack));$('countdown').textContent=String(Math.floor(remain/60000)).padStart(2,'0')+':'+String(Math.floor(remain%60000/1000)).padStart(2,'0');if(remain===0){attack()}}setInterval(tick,1000);tick();
+
+
+/* Alpha 0.2: glass villa, warm architectural lighting, editable furniture and animated alien swarm */
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x8194a2);scene.fog=new THREE.Fog(0x8194a2,30,65);
 const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);camera.position.set(0,1.65,7.7);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$('game').appendChild(renderer.domElement);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;$('game').appendChild(renderer.domElement);
 scene.add(new THREE.HemisphereLight(0xdceaff,0x66564c,1.65));
-const sun=new THREE.DirectionalLight(0xffe5c5,2.2);sun.position.set(-5,9,6);sun.castShadow=true;scene.add(sun);
-const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
-box(16,.22,18,mat(0xaaa6a2,.22),0,-.13,0);box(16,.25,.25,mat(0xc9b8ad),0,2,-9);box(.25,4,18,mat(0xc9b8ad),-8,2,0);box(.25,4,18,mat(0xc9b8ad),8,2,0);
-box(16,.18,18,mat(0x332d2b),0,4.35,0);
-const glass=new THREE.MeshPhysicalMaterial({color:0xb9d9eb,roughness:.06,transparent:true,opacity:.15,side:THREE.DoubleSide});
-box(5.3,3.9,.07,glass,-5.25,2,-8.9);box(5.3,3.9,.07,glass,0,2,-8.9);box(5.3,3.9,.07,glass,5.25,2,-8.9);
-box(10,.035,7,mat(0xaaa09a),0,.015,1.1);
-function sofa(x,z,w=3.4){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const c=mat(0xe5ddd2,.78);box(w,.42,1.15,c,0,.42,0);box(w,.78,.25,c,0,.95,-.45);return g}
-sofa(-1.5,-1.7,4.2);sofa(3.9,1,3.4);sofa(-4.7,2.2,2.4);
-box(2.8,.12,1.15,mat(0xe6e1db,.2),0,.48,.35);box(2.8,.12,1.15,mat(0xe6e1db,.2),0,.48,.35);
-const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
-let yaw=0,pitch=0;
-renderer.domElement.addEventListener('click',()=>{if(innerWidth>700&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()});
+const sun=new THREE.DirectionalLight(0xffe5c5,2.2);sun.position.set(-5,9,6);sun.castShadow=true;sun.shadow.mapSize.set(1536,1536);scene.add(sun);
+function pointLight(color,intensity,dist,x,y,z){let l=new THREE.PointLight(color,intensity,dist);l.position.set(x,y,z);scene.add(l);return l}
+pointLight(0xffc27d,38,17,0,3.45,0);pointLight(0xffd49a,24,12,-5,3.4,-2);pointLight(0xffd49a,24,12,5,3.4,-2);
+function mat(color,rough=.65,metal=0,extra={}){return new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,...extra})}
+const plaster=mat(0xc9b8ad,.82),floor=mat(0xaaa6a2,.22,.12),dark=mat(0x171a20,.35,.55),bronze=mat(0x9a7654,.28,.65),cream=mat(0xe5ddd2,.78),taupe=mat(0xb9aaa0,.75),wood=mat(0x493b35,.42,.15),glass=new THREE.MeshPhysicalMaterial({color:0xb9d9eb,metalness:.08,roughness:.06,transparent:true,opacity:.13,side:THREE.DoubleSide});
+function box(w,h,d,m,x,y,z,parent=scene,cast=true){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=cast;o.receiveShadow=true;parent.add(o);return o}
+function cylinder(rt,rb,h,m,x,y,z,parent=scene){let o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,24),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
+const room=new THREE.Group();scene.add(room);
+box(16,.22,18,floor,0,-.13,0,room);
+box(16,.2,18,mat(0x332d2b),0,4.35,0,room,false);
+// back wall is split into slim piers, leaving a panoramic window across the lounge
+box(16,4,.25,plaster,0,2,-9,room);
+box(16,4,.25,plaster,0,2,9,room);
+box(.25,4,18,plaster,-8,2,0,room);box(.25,4,18,plaster,8,2,0,room);
+box(16,.22,.35,dark,0,3.94,-8.78,room,false);
+for(let x of [-7.7,-5.1,-2.55,0,2.55,5.1,7.7])box(.075,3.9,.13,dark,x,2,-8.82,room,false);
+box(16,.09,.18,dark,0,.12,-8.8,room,false);box(16,.09,.18,dark,0,3.9,-8.8,room,false);
+box(.1,3.8,.15,dark,-7.95,2,-8.8,room,false);box(.1,3.8,.15,dark,7.95,2,-8.8,room,false);
+box(5.3,3.9,.07,glass,-5.25,2,-8.9,room,false);box(5.3,3.9,.07,glass,0,2,-8.9,room,false);box(5.3,3.9,.07,glass,5.25,2,-8.9,room,false);
+// right-side glass partition and softly illuminated display wall
+box(.07,3.7,7,glass,7.85,1.95,-3.1,room,false);
+box(.18,3.7,.18,dark,7.78,1.95,-6.5,room,false);box(.18,3.7,.18,dark,7.78,1.95,.3,room,false);
+box(.12,3.6,5.8,bronze,7.72,1.9,-3.2,room,false);
+for(let y of [.55,1.25,1.95,2.65,3.35])box(.35,.035,2.1,bronze,7.55,y,-3.1,room,false);
+for(let i=0;i<6;i++){let glow=pointLight(0xffbd70,4,3,7.25,1+i*.45,-3.1);}
+// ceiling perimeter LED strips
+const led=mat(0xffd59b,.25,.2,{emissive:0xffb75e,emissiveIntensity:1.8});
+box(15,.035,.055,led,0,4.02,-8.45,room,false);box(15,.035,.055,led,0,4.02,8.45,room,false);
+box(.055,.035,17,led,-7.45,4.02,0,room,false);box(.055,.035,17,led,7.45,4.02,0,room,false);
+box(7,.035, .06,led,-4.35,4.01,0,room,false);box(7,.035,.06,led,4.35,4.01,0,room,false);
+// outdoor dusk garden and distant skyline, all beyond the glass
+const garden=mat(0x233b35,.95);box(22,.18,12,garden,0,-.25,-15,scene,false);
+const horizon=mat(0x405e73,.95);box(30,5,.2,horizon,0,1.8,-22,scene,false);
+for(let i=0;i<22;i++){let x=-13+i*1.25;let h=1.3+Math.random()*3.5;let trunk=cylinder(.09,.15,h*.6,mat(0x453a32),x,h*.3-0.15,-17-Math.random()*2);let crown=new THREE.Mesh(new THREE.IcosahedronGeometry(.6+Math.random()*.65,1),mat(i%2?0x28483c:0x345647));crown.position.set(x,h*.65,-17-Math.random()*2);scene.add(crown)}
+for(let i=0;i<14;i++){let h=1+Math.random()*2.5;let b=box(.7+Math.random(),h,.5,mat(0x334653),-13+i*2, h/2,-25,scene,false);}
+// rug with layered edge
+box(10,.035,7,mat(0xaaa09a,.98),0,.015,1.1,room,false);box(9.7,.02,6.7,mat(0xc1b6ae,.98),0,.04,1.1,room,false);
+// Furniture is grouped so each item is a true editable 3D object.
+const dynamic=[];let selected=null,editMode=false,snap=true;
+const transform=new TransformControls(camera,renderer.domElement);transform.setSize(.8);transform.setSpace('world');scene.add(transform.getHelper());
+transform.addEventListener('dragging-changed',e=>{if(e.value)document.exitPointerLock?.()});
+transform.addEventListener('objectChange',()=>{if(selected){if(snap){selected.position.x=Math.round(selected.position.x*2)/2;selected.position.z=Math.round(selected.position.z*2)/2}selected.position.y=Math.max(0,selected.position.y)}});
+function furnitureGroup(name,x,z){let g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.userData.isFurniture=true;scene.add(g);dynamic.push(g);return g}
+function sofa(name,x,z,w=3.4){let g=furnitureGroup(name,x,z);box(w,.42,1.15,cream,0,.42,0,g);box(w,.78,.25,cream,0,.95,-.45,g);for(let i=0;i<Math.max(2,Math.floor(w/1.2));i++){let xx=-w/2+.65+i*(w-1.3)/(Math.max(1,Math.floor(w/1.2)-1));box(.95,.18,.78,taupe,xx,.72,.02,g);box(.13,.52,1.12,cream,xx-w/2+.1,.65,0,g)}box(.2,.42,1.15,bronze,-w/2-.05,.35,0,g);box(.2,.42,1.15,bronze,w/2+.05,.35,0,g);return g}
+function coffeeTable(name,x,z,w=2.5){let g=furnitureGroup(name,x,z);box(w,.12,1.15,mat(0xe6e1db,.2,.15),0,.48,0,g);box(w*.55,.12,.9,wood,0,.32,.02,g);for(let xx of [-w*.4,w*.4])for(let zz of [-.42,.42])box(.08,.42,.08,dark,xx,.22,zz,g);return g}
+function plantGroup(name,x,z,scale=1){let g=furnitureGroup(name,x,z);cylinder(.32,.4,.55,mat(0x5d5049),0,.28,0,g);for(let i=0;i<9;i++){let leaf=new THREE.Mesh(new THREE.ConeGeometry(.16*scale,.95*scale,8),mat(0x315d45));leaf.position.set(Math.sin(i*2.4)*.25,.95*scale,Math.cos(i*2.4)*.25);leaf.rotation.z=Math.sin(i*2.4)*.45;g.add(leaf)}return g}
+function floorLamp(name,x,z){let g=furnitureGroup(name,x,z);cylinder(.035,.055,1.8,dark,0,.9,0,g);cylinder(.28,.4,.35,cream,0,1.85,0,g);return g}
+function sideTable(name,x,z){let g=furnitureGroup(name,x,z);cylinder(.35,.35,.12,wood,0,.5,0,g);cylinder(.045,.05,.5,bronze,0,.25,0,g);return g}
+sofa('L型雲朵沙發',-1.5,-1.7,4.2);sofa('窗邊休閒沙發',3.9,1.0,3.4);sofa('單人沙發',-4.7,2.2,2.4);
+coffeeTable('橢圓大理石茶几',0,.35,2.8);coffeeTable('邊几',-4.8,1.15,1.1);
+plantGroup('大型室內植栽',5.8,-5.7,1.2);plantGroup('窗邊植栽',-6.6,-5.4,.9);plantGroup('展示區植栽',6.8,2.3,.85);
+floorLamp('落地燈',-5.8,-1.8);sideTable('金屬邊桌',-3.5,1.2);sideTable('沙發邊桌',4.9,2.1);
+// low media console and TV on the solid side wall
+box(4,.42,.55,wood,-3,.25,8.45,room);box(3.1,1.65,.12,dark,-3,1.55,8.55,room);
+for(let i=0;i<4;i++)box(.035,.035,.035,led,-4.3+i*.85,2.4,8.48,room,false);
+// outdoor alien insect swarm visible through the huge window
+const bugs=[];const bugMat=mat(0x17201d,.28,.65),bugGlow=new THREE.MeshStandardMaterial({color:0xff4d28,emissive:0xff2600,emissiveIntensity:2});
+function makeBug(x,y,z,scale=1){let g=new THREE.Group();g.position.set(x,y,z);g.scale.setScalar(scale);scene.add(g);let core=new THREE.Mesh(new THREE.IcosahedronGeometry(.38,1),bugMat);core.scale.set(1.3,.8,1.65);g.add(core);let head=new THREE.Mesh(new THREE.SphereGeometry(.24,12,10),bugMat);head.position.z=-.48;g.add(head);for(let s of [-1,1]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.075,10,8),bugGlow);eye.position.set(s*.17,.08,-.62);g.add(eye);for(let j=0;j<3;j++){let leg=new THREE.Mesh(new THREE.CylinderGeometry(.035,.055,.72,7),bugMat);leg.position.set(s*(.35+j*.05),-.18,.35-j*.38);leg.rotation.z=s*(.65+j*.15);leg.rotation.x=(j-1)*.35;g.add(leg)}}for(let s of [-1,1]){let wing=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),mat(0x3b4940,.25,.5,{transparent:true,opacity:.7}));wing.scale.set(1.6,.08,1);wing.position.set(s*.38,.23,.12);wing.rotation.z=s*.25;g.add(wing)}bugs.push({g,base:new THREE.Vector3(x,y,z),phase:Math.random()*6.28,speed:.4+Math.random()*.7});return g}
+for(let i=0;i<11;i++)makeBug(-7+Math.random()*14,.5+Math.random()*2.2,-13-Math.random()*7,.55+Math.random()*.7);
+const alphaBug=makeBug(2.8,1.2,-10.9,1.55);alphaBug.userData.leader=true;
+const skyPulse=pointLight(0xff4b20,0,18,0,2,-12);
+function addFurniture(type){let g;if(type==='sofa')g=sofa('新購沙發',-5,4,2.5);else if(type==='table')g=coffeeTable('新購茶几',3,4,1.6);else if(type==='lamp')g=floorLamp('新購落地燈',5,4);else if(type==='plant')g=plantGroup('新購植栽',6,4,.9);else if(type==='art'){g=furnitureGroup('新購掛畫',-6,0);box(1.2,1.4,.1,wood,0,1.8,0,g)}else if(type==='tv'){g=furnitureGroup('新購電視牆',0,6);box(2.2,1.3,.12,dark,0,1.6,0,g)}if(g){g.userData.shopType=type;return g}}
+function clearDynamic(){for(let g of dynamic){transform.detach();scene.remove(g)}dynamic.length=0}
+const baseLayout=dynamic.map(g=>({name:g.name,position:g.position.clone(),rotation:g.rotation.y,scale:g.scale.clone()}));
+function saveFurniture(){state.layout=dynamic.map(g=>({name:g.name,position:g.position.toArray(),rotation:g.rotation.y,scale:g.scale.toArray()}));save()}
+function restoreFurniture(){(state.furniture||[]).forEach(f=>{if(f.type&&f.type!=='custom')addFurniture(f.type)});(state.layout||[]).forEach(f=>{let g=dynamic.find(x=>x.name===f.name);if(g){if(f.position)g.position.fromArray(f.position);if(Number.isFinite(f.rotation))g.rotation.y=f.rotation;if(f.scale)g.scale.fromArray(f.scale)}})}
+function resetFurniturePositions(){baseLayout.forEach(f=>{let g=dynamic.find(x=>x.name===f.name);if(g){g.position.copy(f.position);g.rotation.y=f.rotation;g.scale.copy(f.scale)}});toast('預設家具位置已還原')}
+function chooseFurniture(obj){let g=obj;while(g&&g!==scene&&!g.userData.isFurniture)g=g.parent;if(g&&g.userData.isFurniture){selected=g;transform.attach(g);$('editStatus').textContent='已選取：'+g.name;return}selected=null;transform.detach();$('editStatus').textContent='請點選一件家具'}
+function setEditMode(on){editMode=on;$('editor').classList.toggle('show',on);$('editToggle').textContent=on?'退出編輯':'開始編輯';['moveMode','rotateMode','scaleMode','snapToggle','deleteFurniture','saveLayout'].forEach(id=>$(id).disabled=!on);if(!on){transform.detach();selected=null;$('editStatus').textContent='編輯模式已關閉'}else $('editStatus').textContent='請點選一件家具'}
+$('editToggle').onclick=()=>setEditMode(!editMode);
+$('moveMode').onclick=()=>transform.setMode('translate');$('rotateMode').onclick=()=>transform.setMode('rotate');$('scaleMode').onclick=()=>transform.setMode('scale');
+$('snapToggle').onclick=()=>{snap=!snap;transform.setTranslationSnap(snap?.5:null);transform.setRotationSnap(snap?Math.PI/12:null);transform.setScaleSnap(snap?.1:null);$('snapToggle').textContent='網格吸附：'+(snap?'開':'關')};
+$('deleteFurniture').onclick=()=>{if(!selected)return;let i=dynamic.indexOf(selected);if(i>=0)dynamic.splice(i,1);scene.remove(selected);transform.detach();selected=null;$('editStatus').textContent='家具已刪除'};
+$('saveLayout').onclick=()=>{saveFurniture();toast('室內佈局已儲存');};
+transform.setTranslationSnap(.5);transform.setRotationSnap(Math.PI/12);transform.setScaleSnap(.1);
+const pickRay=new THREE.Raycaster(),pickMouse=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{if(!editMode||e.target!==renderer.domElement)return;pickMouse.x=(e.clientX/innerWidth)*2-1;pickMouse.y=-(e.clientY/innerHeight)*2+1;pickRay.setFromCamera(pickMouse,camera);let hits=pickRay.intersectObjects(dynamic,true);if(hits.length)chooseFurniture(hits[0].object);else if(!transform.dragging)chooseFurniture(null)});
+if(state.furniture?.length||state.layout?.length)restoreFurniture();
+// controls
+const keys={};addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'){let p=$('panel');p.classList.toggle('open')}});addEventListener('keyup',e=>keys[e.code]=false);
+let yaw=0,pitch=0,dragging=false,lastX=0,lastY=0;
+renderer.domElement.addEventListener('click',()=>{if(innerWidth>700&&!editMode&&renderer.domElement.requestPointerLock&&!$('panel').classList.contains('open'))renderer.domElement.requestPointerLock()});
 document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=Math.max(-1.1,Math.min(1.1,pitch))}});
-const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);camera.position.x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*3.1*dt;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*3.1*dt;camera.position.x=Math.max(-6.2,Math.min(6.2,camera.position.x));camera.position.z=Math.max(-6.2,Math.min(6.2,camera.position.z));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.position.y=1.65;renderer.render(scene,camera)}animate();
-const state={xp:0,credits:150,level:1,defense:1,shield:100,lastAttack:Date.now(),attacks:0};
-const tasks=[
- {name:'飲水 8 杯',reward:10},{name:'健身 1 小時',reward:30},{name:'閱讀 10 頁',reward:15},{name:'整理房間',reward:10},
- {name:'上結他班',reward:40},{name:'上韓文班',reward:40},{name:'完成每月儲蓄目標',reward:100},{name:'分析當月開支',reward:80}
-];
-function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2300)}
-function render(tab){
- const titles={missions:'任務中心',home:'我的家 · 家具商店',tech:'科技研究',invasion:'蟲族情報'};$('panelTitle').textContent=titles[tab];
- let html='';
- if(tab==='missions')html='<div class="eyebrow">每日、每週與每月任務</div>'+tasks.map((t,i)=>`<div class="card"><div class="row"><div><strong>${t.name}</strong><div class="small">${t.reward} Credits</div></div><button class="action" data-task="${i}">完成打卡</button></div></div>`).join('');
- if(tab==='home')html='<div class="card"><strong>你的私人豪宅</strong><p class="small">玻璃豪宅基地，家具與場景正在載入。</p></div><div class="card"><div class="row"><strong>設計師沙發</strong><button class="action" disabled>已佔位</button></div></div>';
- if(tab==='tech')html='<div class="card"><div class="eyebrow">DEFENSE SYSTEM</div><h3>基地自動防禦系統</h3><p class="small">防禦等級：Lv. '+state.defense+'</p></div>';
- if(tab==='invasion')html='<div class="card"><div class="eyebrow">THREAT MONITOR</div><h3>外星蟲族活動</h3><p class="small">基地護盾：'+state.shield+'%</p></div><button class="action" id="testAttack">立即模擬一次入侵</button>';
- $('panelBody').innerHTML=html;$('panel').classList.add('open');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
-}
-document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>render(b.dataset.tab));$('closePanel').onclick=()=>$('panel').classList.remove('open');
-$('panelBody').addEventListener('click',e=>{const task=e.target.closest('[data-task]');if(task){const t=tasks[+task.dataset.task];state.credits+=t.reward;state.xp+=Math.round(t.reward*.7);$('credits').textContent=state.credits;$('xp').textContent=state.xp;toast('任務完成：'+t.name+'　+'+t.reward+' Credits');e.target.disabled=true;e.target.textContent='已完成'}if(e.target.id==='testAttack'){state.attacks++;state.shield=Math.max(0,state.shield-20);toast('蟲族入侵被擊退！');render('invasion')}});
-$('quickEdit').onclick=()=>{$('editor').classList.toggle('show');$('editStatus').textContent=$('editor').classList.contains('show')?'編輯模式已開啟':'編輯模式已關閉'};
-$('editToggle').onclick=()=>{$('editor').classList.toggle('show');$('editStatus').textContent=$('editor').classList.contains('show')?'編輯模式已開啟':'編輯模式已關閉'};
-$('modalClose').onclick=()=>$('modalback').style.display='none';
+renderer.domElement.addEventListener('pointerdown',e=>{if(innerWidth<=700&&!editMode&&!transform.axis){dragging=true;lastX=e.clientX;lastY=e.clientY;renderer.domElement.setPointerCapture(e.pointerId)}});
+renderer.domElement.addEventListener('pointermove',e=>{if(dragging&&innerWidth<=700&&!editMode){yaw-=(e.clientX-lastX)*.006;pitch-=(e.clientY-lastY)*.005;pitch=Math.max(-1,Math.min(1,pitch));lastX=e.clientX;lastY=e.clientY}});
+['pointerup','pointercancel','lostpointercapture'].forEach(ev=>renderer.domElement.addEventListener(ev,()=>dragging=false));
+const mobileMove={};document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();mobileMove[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>mobileMove[k]=false))});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);
+let now=clock.elapsedTime;bugs.forEach((b,i)=>{b.g.position.x=b.base.x+Math.sin(now*b.speed+b.phase)*(.45+(i%3)*.15);b.g.position.y=b.base.y+Math.sin(now*2.2+b.phase)*.18;b.g.position.z=b.base.z+Math.cos(now*b.speed*.7+b.phase)*.3;b.g.rotation.y=Math.sin(now*.6+b.phase)*.18;b.g.rotation.z=Math.sin(now*3+b.phase)*.06});
+alphaBug.position.x=2.8+Math.sin(now*.45)*1.2;alphaBug.position.y=1.2+Math.sin(now*1.8)*.24;alphaBug.position.z=-10.9+Math.sin(now*.3)*.5;alphaBug.rotation.y=Math.sin(now*.4)*.25;
+skyPulse.intensity=2+Math.max(0,Math.sin(now*1.7))*5;let forward=(keys.KeyW||keys.ArrowUp||mobileMove.forward?1:0)-(keys.KeyS||keys.ArrowDown||mobileMove.back?1:0);let side=(keys.KeyD||keys.ArrowRight||mobileMove.right?1:0)-(keys.KeyA||keys.ArrowLeft||mobileMove.left?1:0);let speed=3.1*dt;camera.position.x+= (Math.sin(yaw)*forward+Math.cos(yaw)*side)*speed;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*speed;camera.position.x=Math.max(-6.2,Math.min(6.2,camera.position.x));camera.position.z=Math.max(-6.2,Math.min(6.2,camera.position.z));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.position.y=1.65;renderer.render(scene,camera)}animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight)});
-function tick(){const remain=Math.max(0,300000-(Date.now()-state.lastAttack));$('countdown').textContent=String(Math.floor(remain/60000)).padStart(2,'0')+':'+String(Math.floor(remain%60000/1000)).padStart(2,'0')}setInterval(tick,1000);tick();
-render('missions');
+updateHUD();renderPanel('missions');
 </script>
-</body>
-</html>
-<body>
-<div id="game"></div><div id="crosshair"></div>
-<div id="fatalError" role="alert" style="display:none;position:fixed;z-index:99;inset:12px 12px auto;background:#351b20;color:#fff;padding:14px 16px;border:1px solid #d66;border-radius:12px;max-height:45vh;overflow:auto"><b>遊戲載入失敗</b><div id="fatalErrorText" style="margin-top:6px;font-size:12px"></div><div style="margin-top:8px;font-size:11px;color:#ffd7d7">請確認網絡正常，並使用最新版 Safari／Chrome 重新載入。</div></div>
+</body></html>
