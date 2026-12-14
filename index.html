@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>LAST SANCTUARY — Alpha 0.2</title>
+<style>
+:root{--bg:#0b1118;--panel:#111c27;--panel2:#182634;--line:#2a3b4b;--text:#edf3f7;--muted:#9eafbd;--gold:#d7b77a;--mint:#79d6b1;--red:#e47b70}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 Inter,system-ui,-apple-system,"Noto Sans TC",sans-serif;overflow:hidden}
+#game{position:fixed;inset:0}canvas{display:block}
+.topbar{position:fixed;z-index:5;top:12px;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.brand,.stats,.hud,.panel,.bottomnav,.mobileControls{pointer-events:auto}
+.brand{background:#0b1118d9;border:1px solid #ffffff1a;border-radius:12px;padding:9px 13px;backdrop-filter:blur(12px)}
+.brand strong{letter-spacing:2px;font-size:13px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px}
+.stats{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.pill{background:#0b1118e8;border:1px solid #ffffff20;border-radius:10px;padding:8px 10px;font-size:12px;backdrop-filter:blur(12px)}
+.pill b{color:var(--gold);margin-left:4px}
+.hud{position:fixed;z-index:4;left:14px;top:92px;width:min(265px,calc(100vw - 28px));background:#0b1118dc;border:1px solid #ffffff1c;border-radius:14px;padding:13px;backdrop-filter:blur(14px)}
+.hud .eyebrow,.eyebrow{font-size:10px;letter-spacing:1.8px;color:var(--gold);font-weight:700}
+.hud h2{font-size:17px;margin:4px 0 2px}.muted{color:var(--muted)}.bar{height:6px;background:#263645;border-radius:20px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,#70c9a5,#d7b77a);width:30%}
+.panel{position:fixed;z-index:6;right:14px;top:88px;bottom:82px;width:min(390px,calc(100vw - 28px));background:#101a25f2;border:1px solid #ffffff22;border-radius:17px;backdrop-filter:blur(18px);box-shadow:0 20px 60px #0008;display:none;overflow:hidden}
+.panel.open{display:flex;flex-direction:column}.panelHead{padding:17px 17px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.panelHead h2{margin:0;font-size:18px}.panelBody{padding:14px;overflow:auto}
+.close{border:0;background:#263746;color:white;border-radius:8px;width:30px;height:30px;font-size:18px}
+.bottomnav{position:fixed;z-index:5;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;background:#0b1118e8;border:1px solid #ffffff20;border-radius:15px;backdrop-filter:blur(14px);max-width:calc(100vw - 20px)}
+.navbtn{border:0;background:transparent;color:#aebdca;padding:9px 12px;border-radius:10px;font-size:12px;white-space:nowrap}.navbtn.active{background:#263847;color:#fff}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.row strong{font-size:13px}.small{font-size:11px;color:var(--muted)}
+button{font:inherit;cursor:pointer}.action{border:1px solid #587365;background:#244437;color:#dff8eb;padding:8px 11px;border-radius:9px;font-weight:650;font-size:12px}.action:disabled{opacity:.4;cursor:not-allowed}.secondary{border:1px solid var(--line);background:#1b2a38;color:var(--text);padding:8px 11px;border-radius:9px;font-size:12px}
+input,select{width:100%;background:#0d1721;color:var(--text);border:1px solid var(--line);padding:10px;border-radius:9px;margin:5px 0 10px;font:inherit}
+label{font-size:11px;color:var(--muted)}.taskdone{opacity:.55}.taskdone strong{text-decoration:line-through}
+.tag{font-size:10px;color:var(--gold);border:1px solid #806c48;border-radius:20px;padding:3px 7px}
+.editor{position:fixed;z-index:7;left:50%;top:68px;transform:translateX(-50%);width:min(760px,calc(100vw - 20px));padding:10px 12px;background:#101a25ed;border:1px solid #ffffff28;border-radius:13px;backdrop-filter:blur(16px);display:none;box-shadow:0 10px 35px #0006}
+.editor.show{display:block}.editor-title{font-weight:700;font-size:12px;margin-bottom:7px;display:flex;justify-content:space-between;gap:8px}.editor-title span{font-size:10px;color:var(--gold);font-weight:500}.editor-actions{display:flex;gap:5px;flex-wrap:wrap}.editor-actions button{padding:7px 9px;font-size:11px}.editor-actions button:disabled{opacity:.35}.editor-hint{font-size:10px;color:var(--muted);margin-top:6px}
+.toast{position:fixed;z-index:10;left:50%;top:76px;transform:translateX(-50%);background:#1b342b;border:1px solid #4c876c;color:#e4fff1;padding:10px 15px;border-radius:10px;display:none;max-width:90vw;text-align:center}
+.mobileControls{position:fixed;z-index:4;bottom:90px;left:15px;display:none;gap:7px;align-items:end}
+.movegrid{display:grid;grid-template-columns:38px 38px 38px;grid-template-rows:38px 38px;gap:4px}
+.movegrid button,.lookbtn{background:#0b1118b8;border:1px solid #ffffff44;color:white;border-radius:10px;font-size:15px;touch-action:none}
+.movegrid button:nth-child(1){grid-column:2}.movegrid button:nth-child(2){grid-column:1;grid-row:2}.movegrid button:nth-child(3){grid-column:2;grid-row:2}.movegrid button:nth-child(4){grid-column:3;grid-row:2}
+.lookhint{position:fixed;z-index:3;right:18px;bottom:96px;color:#ffffffa8;font-size:10px;text-align:right;pointer-events:none}
+.modalback{position:fixed;inset:0;background:#0009;z-index:20;display:none;align-items:center;justify-content:center;padding:18px}.modal{background:#142230;border:1px solid var(--line);border-radius:16px;padding:18px;width:min(360px,100%)}
+#crosshair{position:fixed;z-index:2;left:50%;top:50%;width:5px;height:5px;border:1px solid #ffffff88;border-radius:50%;pointer-events:none}
+@media(max-width:700px){.editor{top:62px}.editor-hint{display:none}.editor-actions{gap:4px}.editor-actions button{padding:7px 8px}.topbar{top:8px;left:8px;right:8px}.brand{padding:7px 9px}.brand strong{font-size:11px}.stats{gap:4px}.pill{padding:6px 7px;font-size:10px}.hud{top:66px;left:8px;width:180px;padding:10px}.hud h2{font-size:14px}.panel{top:66px;right:8px;bottom:76px;width:min(360px,calc(100vw - 16px))}.bottomnav{bottom:7px;gap:1px;padding:4px}.navbtn{padding:9px 8px;font-size:11px}.mobileControls{display:flex;bottom:78px;left:10px}.lookhint{bottom:85px;right:10px}.hideMobile{display:none}}
+</style>
+</head>
+<body>
+<div id="game"></div><div id="crosshair"></div>
+<div id="fatalError" role="alert" style="display:none;position:fixed;z-index:99;inset:12px 12px auto;background:#351b20;color:#fff;padding:14px 16px;border:1px solid #d66;border-radius:12px;max-height:45vh;overflow:auto"><b>遊戲載入失敗</b><div id="fatalErrorText" style="margin-top:6px;font-size:12px"></div></div>
+<div class="topbar">
+ <div class="brand"><strong>LAST SANCTUARY</strong><small>ALPHA 0.2 · PRIVATE HAVEN</small></div>
+ <div class="stats"><div class="pill">LV <b id="level">1</b></div><div class="pill">XP <b id="xp">0</b></div><div class="pill">¢ <b id="credits">150</b></div></div>
+</div>
+<button class="secondary" id="quickEdit" style="position:fixed;z-index:5;left:14px;top:235px;background:#101a25dd">✦ 3D 裝潢編輯</button>
+<div class="hud">
+ <div class="eyebrow">SANCTUARY STATUS</div><h2>Haven Residence</h2>
+ <div class="row"><span class="small">基地防禦</span><strong id="defenseText">Lv. 1 · 20</strong></div>
+ <div class="bar"><i id="defenseBar" style="width:20%"></i></div>
+ <div class="row" style="margin-top:9px"><span class="small">下次蟲族入侵</span><strong id="countdown">05:00</strong></div>
+</div>
+<div class="panel" id="panel"><div class="panelHead"><h2 id="panelTitle">任務中心</h2><button class="close" id="closePanel">×</button></div><div class="panelBody" id="panelBody"></div></div>
+<div class="bottomnav">
+ <button class="navbtn active" data-tab="missions">任務</button><button class="navbtn" data-tab="home">我的家</button><button class="navbtn" data-tab="tech">科技</button><button class="navbtn" data-tab="invasion">蟲族情報</button>
+</div>
+<div class="mobileControls"><div class="movegrid"><button data-move="forward">▲</button><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div></div>
+<div class="lookhint">拖曳畫面轉動視角<br>方向鍵移動</div>
+<div class="editor" id="editor">
+ <div class="editor-title">3D 家具編輯器 <span id="editStatus">編輯模式已關閉</span></div>
+ <div class="editor-actions"><button class="secondary" id="editToggle">開始編輯</button><button class="secondary" id="moveMode" disabled>移動</button><button class="secondary" id="rotateMode" disabled>旋轉</button><button class="secondary" id="scaleMode" disabled>縮放</button><button class="secondary" id="snapToggle" disabled>網格吸附：開</button><button class="secondary" id="deleteFurniture" disabled>刪除選取</button><button class="action" id="saveLayout" disabled>儲存佈局</button></div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modalback" id="modalback"><div class="modal"><div class="row"><strong>新增任務</strong><button class="close" id="modalClose">×</button></div><label>任務名稱</label><input id="taskName" placeholder="例如：飲水 8 杯"><label>頻率</label><select id="taskFreq"><option value="daily">每日</option><option value="weekly">每週</option><option value="monthly">每月</option></select><label>完成獎勵 Credits</label><input id="taskReward" type="number" min="1" max="500" value="10"><button class="action" id="saveTask" style="width:100%">建立任務</button></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x8194a2);scene.fog=new THREE.Fog(0x8194a2,30,65);
+const camera=new THREE.PerspectiveCamera(68,innerWidth/innerHeight,.1,120);camera.position.set(0,1.65,7.7);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;$('game').appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdceaff,0x66564c,1.65));
+const sun=new THREE.DirectionalLight(0xffe5c5,2.2);sun.position.set(-5,9,6);sun.castShadow=true;scene.add(sun);
+const mat=(c,r=.65)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;scene.add(o);return o}
+box(16,.22,18,mat(0xaaa6a2,.22),0,-.13,0);box(16,.25,.25,mat(0xc9b8ad),0,2,-9);box(.25,4,18,mat(0xc9b8ad),-8,2,0);box(.25,4,18,mat(0xc9b8ad),8,2,0);
+box(16,.18,18,mat(0x332d2b),0,4.35,0);
+const glass=new THREE.MeshPhysicalMaterial({color:0xb9d9eb,roughness:.06,transparent:true,opacity:.15,side:THREE.DoubleSide});
+box(5.3,3.9,.07,glass,-5.25,2,-8.9);box(5.3,3.9,.07,glass,0,2,-8.9);box(5.3,3.9,.07,glass,5.25,2,-8.9);
+box(10,.035,7,mat(0xaaa09a),0,.015,1.1);
+function sofa(x,z,w=3.4){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);const c=mat(0xe5ddd2,.78);box(w,.42,1.15,c,0,.42,0);box(w,.78,.25,c,0,.95,-.45);return g}
+sofa(-1.5,-1.7,4.2);sofa(3.9,1,3.4);sofa(-4.7,2.2,2.4);
+box(2.8,.12,1.15,mat(0xe6e1db,.2),0,.48,.35);box(2.8,.12,1.15,mat(0xe6e1db,.2),0,.48,.35);
+const keys={};addEventListener('keydown',e=>keys[e.code]=true);addEventListener('keyup',e=>keys[e.code]=false);
+let yaw=0,pitch=0;
+renderer.domElement.addEventListener('click',()=>{if(innerWidth>700&&renderer.domElement.requestPointerLock)renderer.domElement.requestPointerLock()});
+document.addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.002;pitch-=e.movementY*.002;pitch=Math.max(-1.1,Math.min(1.1,pitch))}});
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);const forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);const side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);camera.position.x+=(Math.sin(yaw)*forward+Math.cos(yaw)*side)*3.1*dt;camera.position.z+=(-Math.cos(yaw)*forward+Math.sin(yaw)*side)*3.1*dt;camera.position.x=Math.max(-6.2,Math.min(6.2,camera.position.x));camera.position.z=Math.max(-6.2,Math.min(6.2,camera.position.z));camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;camera.position.y=1.65;renderer.render(scene,camera)}animate();
+const state={xp:0,credits:150,level:1,defense:1,shield:100,lastAttack:Date.now(),attacks:0};
+const tasks=[
+ {name:'飲水 8 杯',reward:10},{name:'健身 1 小時',reward:30},{name:'閱讀 10 頁',reward:15},{name:'整理房間',reward:10},
+ {name:'上結他班',reward:40},{name:'上韓文班',reward:40},{name:'完成每月儲蓄目標',reward:100},{name:'分析當月開支',reward:80}
+];
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2300)}
+function render(tab){
+ const titles={missions:'任務中心',home:'我的家 · 家具商店',tech:'科技研究',invasion:'蟲族情報'};$('panelTitle').textContent=titles[tab];
+ let html='';
+ if(tab==='missions')html='<div class="eyebrow">每日、每週與每月任務</div>'+tasks.map((t,i)=>`<div class="card"><div class="row"><div><strong>${t.name}</strong><div class="small">${t.reward} Credits</div></div><button class="action" data-task="${i}">完成打卡</button></div></div>`).join('');
+ if(tab==='home')html='<div class="card"><strong>你的私人豪宅</strong><p class="small">玻璃豪宅基地，家具與場景正在載入。</p></div><div class="card"><div class="row"><strong>設計師沙發</strong><button class="action" disabled>已佔位</button></div></div>';
+ if(tab==='tech')html='<div class="card"><div class="eyebrow">DEFENSE SYSTEM</div><h3>基地自動防禦系統</h3><p class="small">防禦等級：Lv. '+state.defense+'</p></div>';
+ if(tab==='invasion')html='<div class="card"><div class="eyebrow">THREAT MONITOR</div><h3>外星蟲族活動</h3><p class="small">基地護盾：'+state.shield+'%</p></div><button class="action" id="testAttack">立即模擬一次入侵</button>';
+ $('panelBody').innerHTML=html;$('panel').classList.add('open');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+}
+document.querySelectorAll('.navbtn').forEach(b=>b.onclick=()=>render(b.dataset.tab));$('closePanel').onclick=()=>$('panel').classList.remove('open');
+$('panelBody').addEventListener('click',e=>{const task=e.target.closest('[data-task]');if(task){const t=tasks[+task.dataset.task];state.credits+=t.reward;state.xp+=Math.round(t.reward*.7);$('credits').textContent=state.credits;$('xp').textContent=state.xp;toast('任務完成：'+t.name+'　+'+t.reward+' Credits');e.target.disabled=true;e.target.textContent='已完成'}if(e.target.id==='testAttack'){state.attacks++;state.shield=Math.max(0,state.shield-20);toast('蟲族入侵被擊退！');render('invasion')}});
+$('quickEdit').onclick=()=>{$('editor').classList.toggle('show');$('editStatus').textContent=$('editor').classList.contains('show')?'編輯模式已開啟':'編輯模式已關閉'};
+$('editToggle').onclick=()=>{$('editor').classList.toggle('show');$('editStatus').textContent=$('editor').classList.contains('show')?'編輯模式已開啟':'編輯模式已關閉'};
+$('modalClose').onclick=()=>$('modalback').style.display='none';
+addEventListener('resize',()=>{camera.aspect=innerWidth/Math.max(1,innerHeight);camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setSize(innerWidth,innerHeight)});
+function tick(){const remain=Math.max(0,300000-(Date.now()-state.lastAttack));$('countdown').textContent=String(Math.floor(remain/60000)).padStart(2,'0')+':'+String(Math.floor(remain%60000/1000)).padStart(2,'0')}setInterval(tick,1000);tick();
+render('missions');
+</script>
+</body>
+</html>
+<body>
+<div id="game"></div><div id="crosshair"></div>
+<div id="fatalError" role="alert" style="display:none;position:fixed;z-index:99;inset:12px 12px auto;background:#351b20;color:#fff;padding:14px 16px;border:1px solid #d66;border-radius:12px;max-height:45vh;overflow:auto"><b>遊戲載入失敗</b><div id="fatalErrorText" style="margin-top:6px;font-size:12px"></div><div style="margin-top:8px;font-size:11px;color:#ffd7d7">請確認網絡正常，並使用最新版 Safari／Chrome 重新載入。</div></div>
