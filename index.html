@@ -163,7 +163,7 @@ for(let i=0;i<14;i++){let h=1+Math.random()*2.5;let b=box(.7+Math.random(),h,.5,
 box(10,.035,7,mat(0xaaa09a,.98),0,.015,1.1,room,false);box(9.7,.02,6.7,mat(0xc1b6ae,.98),0,.04,1.1,room,false);
 // Furniture is grouped so each item is a true editable 3D object.
 const dynamic=[];let selected=null,editMode=false,snap=true;
-const transform=new TransformControls(camera,renderer.domElement);transform.setSize(.8);transform.setSpace('world');scene.add(transform.getHelper());
+const transform=new TransformControls(camera,renderer.domElement);transform.setSize(.8);transform.setSpace('world');scene.add(transform);
 transform.addEventListener('dragging-changed',e=>{if(e.value)document.exitPointerLock?.()});
 transform.addEventListener('objectChange',()=>{if(selected){if(snap){selected.position.x=Math.round(selected.position.x*2)/2;selected.position.z=Math.round(selected.position.z*2)/2}selected.position.y=Math.max(0,selected.position.y)}});
 function furnitureGroup(name,x,z){let g=new THREE.Group();g.name=name;g.position.set(x,0,z);g.userData.isFurniture=true;scene.add(g);dynamic.push(g);return g}
